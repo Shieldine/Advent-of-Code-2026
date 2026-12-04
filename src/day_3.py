@@ -1,7 +1,5 @@
 from itertools import combinations
 
-import numpy as np
-
 forest = []
 
 with open("../input/day_3.txt") as f:
@@ -37,18 +35,25 @@ def part_2():
         else:
             indices.extend([(index, i) for i, v in enumerate(row) if v == "#"])
 
-    combs = combinations(indices, 4)
+    combs = combinations(indices, 2)
+    checked = []
 
     for comb in combs:
-        first, second, third, fourth = np.array(comb[0]), np.array(comb[1]), np.array(comb[2]), np.array(comb[3])
+        first, second = comb[0], comb[1]
+        rows, cols = second[0] - first[0], first[1] - second[1]
 
-        dists = [np.linalg.norm(second - first), np.linalg.norm(fourth - third), np.linalg.norm(third - first),
-                 np.linalg.norm(fourth - second)]
+        third = first[0] - cols, first[1] - rows
+        fourth = second[0] - cols, second[1] - rows
 
-        diagonals = [np.linalg.norm(fourth - first), np.linalg.norm(third - second)]
+        if third[0] >= len(forest) or third[0] < 0 or fourth[0] >= len(forest) or fourth[0] < 0:
+            continue
+        if third[1] >= len(forest[0]) or third[1] < 0 or fourth[1] >= len(forest[0]) or fourth[1] < 0:
+            continue
 
-        if len(set(dists)) == 1 and len(set(diagonals)) == 1:
-            squares += 1
+        if forest[third[0]][third[1]] == "#" and forest[fourth[0]][fourth[1]] == "#":
+            if sorted([first, second, third, fourth]) not in checked:
+                squares += 1
+                checked.append(sorted([first, second, third, fourth]))
 
     print(squares)
 
